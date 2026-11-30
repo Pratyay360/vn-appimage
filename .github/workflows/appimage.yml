@@ -1,4 +1,4 @@
-name: Anylinux-AppImage
+name: Vlog now appimage
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -6,7 +6,6 @@ on:
   schedule:
     - cron: "0 7 * * *"
   push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -28,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@main # v6.0.2
       - name: Preparing Container
-        uses: pkgforge-dev/anylinux-setup-action@0964f2258d6c93d1391359978dde081fd8b3c6af # v2
+        uses: pkgforge-dev/anylinux-setup-action@main # v2
       - name: Install Dependencies
         run: /bin/sh ./get-dependencies.sh
       - name: Make AppImage
@@ -45,9 +44,9 @@ jobs:
     permissions: write-all
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@main
         with:
           pattern: AppImage-*
           merge-multiple: true
       - name: Release AppImage
-        uses: pkgforge-dev/make-stable-appimage-release@4ed3d48ccb065352b6e6c0db6d39885b201c54a0 #v1.1
+        uses: pkgforge-dev/make-stable-appimage-release@main
