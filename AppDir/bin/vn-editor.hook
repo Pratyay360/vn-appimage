@@ -408,12 +408,10 @@ _app_install_payload() {
 			;;
 		*.msi)
 			_inst_flags="${INSTALL_FLAGS:-/qn /norestart}"
-			# shellcheck disable=SC2086: intentional word-split of flags
 			DISABLE_AUTO_UPDATES=1 "$WINELOADER" msiexec /i "$_pkg_file" $_inst_flags || return 1
 			;;
 		*.exe)
 			_inst_flags="${INSTALL_FLAGS:-/S /VERYSILENT /SUPPRESSMSGBOXES /NORESTART}"
-			# shellcheck disable=SC2086: intentional word-split of flags
 			DISABLE_AUTO_UPDATES=1 "$WINELOADER" "$_pkg_file" $_inst_flags || return 1
 			;;
 		*)
