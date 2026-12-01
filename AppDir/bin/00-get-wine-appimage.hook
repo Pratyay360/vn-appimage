@@ -24,6 +24,19 @@ _is_anylinux_wine() {
 	esac
 }
 
+# Prefer a setuid FUSE 3 fusermount3 helper when FUSERMOUNT_PROG is unset so
+# nested wine-AppImage mounts cleanly on FUSE 3-only systems (no fuse2 needed).
+if [ "${FUSERMOUNT_PROG:-}" = "" ]; then
+	for _fm in /usr/bin/fusermount3 /bin/fusermount3 "$(command -v fusermount3 2>/dev/null || true)"; do
+		if [ "$_fm" != "" ] && [ -u "$_fm" ] && [ -x "$_fm" ]; then
+			FUSERMOUNT_PROG="$_fm"
+			export FUSERMOUNT_PROG
+			break
+		fi
+	done
+	unset _fm
+fi
+
 # Prefer anylinux filename; only probe --wine-appimage when name is ambiguous.
 _wine_accept() {
 	_c="$1"
@@ -34,11 +47,12 @@ _wine_accept() {
 	# would otherwise run self-updater during the probe.
 	# WINEDLLOVERRIDES: suppress Wine Mono/Gecko install dialogs on probe.
 	WINEPREFIX="$_probe_prefix" \
-	DISABLE_AUTO_UPDATES=1 \
+	DISABLE_AUTO_UPDATES=0 \
 	WINEDLLOVERRIDES="mscoree,mshtml=" \
 	WINEDEBUG="-all" \
 		"$_c" --wine-appimage >/dev/null 2>&1
 	_r=$?
+
 	rm -rf "$_probe_prefix"
 	[ "$_r" -eq 0 ]
 }
@@ -95,20 +109,20 @@ RUNEOF
 }
 
 _wine_appimage_scan() {
-	if [ -n "${WINE_APPIMAGE_PATH:-}" ] && _wine_accept "$WINE_APPIMAGE_PATH"; then
+	if [ "${WINE_APPIMAGE_PATH:-}" != "" ] && _wine_accept "$WINE_APPIMAGE_PATH"; then
 		printf '%s\n' "$WINE_APPIMAGE_PATH"
 		return 0
 	fi
 	_old_ifs=$IFS
 	IFS=:
-	for _p in $PATH; do
+	for _p in "${PATH[@]}"; do
 		IFS=$_old_ifs
-		[ -n "$_p" ] || continue
+		[ "$_p" != "" ] || continue
 		for _name in wine wine.AppImage; do
 			[ -x "$_p/$_name" ] || continue
 			_cand=$_p/$_name
 			_real=$(readlink -f "$_cand" 2>/dev/null || true)
-			[ -n "$_real" ] || _real=$_cand
+			[ "$_real" != "" ] || _real=$_cand
 			if _wine_accept "$_cand" || _wine_accept "$_real"; then
 				if [ -f "$_real" ] && _is_anylinux_wine "$_real"; then
 					printf '%s\n' "$_real"
@@ -137,7 +151,7 @@ _get_wine_appimage() {
 	_api_url="https://api.github.com/repos/pkgforge-dev/wine-AppImage/releases/latest"
 	_json=$(download - "$_api_url") || _json=""
 
-	if [ -z "$_json" ]; then
+	if [ "$_json" = "" ]; then
 		echo "ERROR: Failed to fetch wine-AppImage release info." >&2
 		echo "Please install it manually from:" >&2
 		echo "  https://github.com/pkgforge-dev/wine-AppImage/releases" >&2
@@ -147,7 +161,7 @@ _get_wine_appimage() {
 	_wine_link=$(printf '%s' "$_json" | sed 's/[()",{} ]/\n/g' \
 		| grep -oi "https.*anylinux.*$APPIMAGE_ARCH.*AppImage" | head -n 1)
 
-	if [ -z "$_wine_link" ]; then
+	if [ "$_wine_link" = "" ]; then
 		echo "ERROR: Could not find a wine-AppImage release asset for $APPIMAGE_ARCH." >&2
 		return 1
 	fi
@@ -176,15 +190,15 @@ _get_wine_appimage() {
 # ── Main (fast path first) ─────────────────────────────────────────────
 _wine_path=""
 
-if [ -n "${WINE_APPIMAGE_PATH:-}" ] && [ -x "$WINE_APPIMAGE_PATH" ]; then
+if [ "${WINE_APPIMAGE_PATH:-}" != "" ] && [ -x "$WINE_APPIMAGE_PATH" ]; then
 	_wine_path="$WINE_APPIMAGE_PATH"
 elif [ -f "$_WINE_TARGET_FILE" ]; then
 	# || true: missing/empty must not abort under AppRun's set -e
 	_cand=$(cat "$_WINE_TARGET_FILE" 2>/dev/null || true)
-	[ -n "$_cand" ] && [ -x "$_cand" ] && _wine_path="$_cand"
+	[ "$_cand" != "" ] && [ -x "$_cand" ] && _wine_path="$_cand"
 fi
 
-if [ -n "$_wine_path" ]; then
+if [ "$_wine_path" != "" ]; then
 	WINE_APPIMAGE_PATH="$_wine_path"
 	export WINE_APPIMAGE_PATH
 	case ":$PATH:" in

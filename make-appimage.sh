@@ -11,7 +11,8 @@ export ARCH VERSION
 export OUTPATH=./dist
 export ADD_HOOKS="self-updater.hook"
 export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*$ARCH.AppImage.zsync"
-export APPNAME=vn-editor # change the application name here
+export APPNAME=vn-editor
+# change the application name here
 # Desktop + icon live under AppDir/ (AppDir/APPNAME.desktop, AppDir/APPNAME.svg|.png).
 # quick-sharun picks them up automatically — no DESKTOP/ICON env needed.
 # MAIN_EXE is always required — the .exe filename identifying your app.
@@ -24,7 +25,7 @@ export MAIN_EXE=vn_editor.exe
 # The installer.exe is a PE executable that embeds a ZIP archive,
 # so 7z needs -tzip to extract it correctly.
 # Leave INSTALL_URL and RUN_EXE empty for this approach.
-INSTALL_URL=
+INSTALL_URL="https://github.com/pratyay360/vn-appimage"
 RUN_EXE=
 
 # Silent/unattended flags for the runtime-install .exe or .msi (space-
@@ -82,10 +83,10 @@ DWARFS_COMP="${DWARFS_COMP:-zstd:level=19 -N 3 -W 4}"
 export DWARFS_COMP
 
 # Only for patching desktop file
-GENERIC_NAME="Wine Application" # example: Audio player
+GENERIC_NAME="Video Editor" # example: Audio player
 COMMENT_NAME="Wine-packaged Windows application" # example: Simple and powerful audio player
 CATEGORIES_NAME="Utility;" # example: AudioVideo;Audio;Player;
-MIMETYPES_NAME="" # example: audio/aac;audio/x-mp3;
+MIMETYPES_NAME="video/mp4;video/x-msvideo" # example: audio/aac;audio/x-mp3;
 
 # Pick ONE of the two approaches below (or use RUNTIME INSTALL in the hook
 # instead — see README). Both examples use real, working URLs so you can
@@ -154,25 +155,23 @@ MIMETYPES_NAME="" # example: audio/aac;audio/x-mp3;
 # $MAIN_EXE at $APP_HOME on first launch (see the thin launcher's
 # candidate list). Needs `msitools` (msiextract) — see get-dependencies.sh.
 VN_LATEST="$(curl -s -o /dev/null -w '%{redirect_url}' https://api2.vlognow.me/vn-user/api/v1/public/pkg/windows/latest)"
-if [ -z "$VN_LATEST" ]; then
+if [ "$VN_LATEST" = "" ]; then
 	VN_LATEST="$(curl -s https://api2.vlognow.me/vn-user/api/v1/public/pkg/windows/latest | sed -n 's/.*href="\([^"]*\)".*/\1/p')"
 fi
 PAYLOAD_URL="$VN_LATEST"
 
-if [ -n "$PAYLOAD_URL" ]; then
+if [ "$PAYLOAD_URL" != "" ]; then
 	VERSION="$(printf '%s' "$PAYLOAD_URL" | sed -n 's/.*windows-\([0-9][0-9.]*\)-.*/\1/p')"
 fi
 
-if [ -n "$PAYLOAD_URL" ]; then
-	# Reuse a pre-downloaded installer.exe if present (local re-runs);
-	# CI starts fresh so it always downloads.
+if [ "$PAYLOAD_URL" != "" ]; then
 	[ -s installer.exe ] || wget -q "$PAYLOAD_URL" -O installer.exe
 	[ -s installer.exe ] || {
 		echo "ERROR: failed to download the installer from $PAYLOAD_URL" >&2
 		exit 1
 	}
 
-	_pkg_tmp="$(pwd)/.payload-extract"
+	_pkg_tmp="$PWD/.payload-extract"
 	rm -rf "$_pkg_tmp"
 	mkdir -p "AppDir/share/$APPNAME" "$_pkg_tmp"
 	7z x -aos -tzip installer.exe -o"$_pkg_tmp" >/dev/null || {
@@ -180,9 +179,6 @@ if [ -n "$PAYLOAD_URL" ]; then
 		exit 1
 	}
 	rm -f installer.exe
-
-	# Step 2: the app lives inside VN.msi — msiextract (msitools) maps the
-	# obfuscated cab names back to the real file names via the File table.
 	if [ ! -f "$_pkg_tmp/VN.msi" ]; then
 		echo "ERROR: VN.msi not found in the installer's embedded ZIP" >&2
 		exit 1
@@ -239,16 +235,12 @@ fi
 chmod +x "AppDir/bin/${APPNAME}.hook" "AppDir/bin/${APPNAME}"
 [ -f "AppDir/bin/00-get-wine-appimage.hook" ] && chmod +x "AppDir/bin/00-get-wine-appimage.hook"
 
-# Sanity check: INSTALL_URL and RUN_EXE only make sense set together — one
-# without the other is almost always a mistake (e.g. forgot to set RUN_EXE
-# after enabling runtime install, or leftover RUN_EXE from copy-pasting an
-# example without INSTALL_URL).
-if [ -n "$INSTALL_URL" ] && [ -z "$RUN_EXE" ]; then
+if [ "$INSTALL_URL" != "" ] && [ "$RUN_EXE" = "" ]; then
 	echo "ERROR: INSTALL_URL is set but RUN_EXE is empty — the launcher" >&2
 	echo "won't know where the installed app ends up. Set RUN_EXE too." >&2
 	exit 1
 fi
-if [ -z "$INSTALL_URL" ] && [ -n "$RUN_EXE" ]; then
+if [ "$INSTALL_URL" = "" ] && [ "$RUN_EXE" != "" ]; then
 	echo "ERROR: RUN_EXE is set but INSTALL_URL is empty — RUN_EXE has" >&2
 	echo "no effect without a runtime install to place the app there." >&2
 	exit 1

@@ -5,16 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-orange.svg?style=flat-square&logo=linux)](https://github.com/Pratyay360/vn-appimage/releases)
 
-
-
-> **FUSE Compatibility**: This AppImage works without legacy `fuse2` as it can use `fuse3` instead. On systems without FUSE or in restricted environments, you can run:
+> **FUSE Compatibility**: This AppImage uses `uruntime` and mounts with FUSE 3 (`fusermount3`), without requiring legacy `fuse2` / `libfuse.so.2`. Ensure FUSE 3 and user-namespace support are available on your system. If the helper is not detected automatically, set its path:
 ```bash
-./vn.appimage --appimage-extract-and-run
-```
-or set:
-```bash
-APPIMAGE_EXTRACT_AND_RUN=1
-NO_CLEANUP=1
+FUSERMOUNT_PROG=/usr/bin/fusermount3 ./vn.appimage
 ```
 
 > **⚠️ UNOFFICIAL COMMUNITY PROJECT**  
@@ -42,4 +35,4 @@ A portable, standalone **[AppImage](https://appimage.org/)** for running **[VN V
 
 The packaging scripts and recipes in this repository are licensed under the
 [MIT License](LICENSE). VN Video Editor itself is subject to its original
- property owner software terms and conditions.
+property owner software terms and conditions.

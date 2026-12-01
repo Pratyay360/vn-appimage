@@ -30,7 +30,7 @@ progBin="vn_editor.exe"
 # together by make-appimage.sh, so they're never set independently. Search
 # location 4 below is still checked as a fallback in case RUN_EXE wasn't
 # set correctly, or a build-time extraction happens to land there too.
-if [ -n "${RUN_EXE:-}" ] && [ -n "${INSTALL_URL:-}" ]; then
+if [ "${RUN_EXE:-}" != "" ] && [ "${INSTALL_URL:-}" != "" ]; then
         progBinPath="$RUN_EXE"
 else
         progBinPath=""
@@ -45,9 +45,7 @@ else
                         break
                 fi
         done
-        # Fall back to the flat path even if not found yet, so the error
-        # message on exec failure points at the expected default location.
-        [ -n "$progBinPath" ] || progBinPath="$progHome/$progBin"
+        [ "$progBinPath" != "" ] || progBinPath="$progHome/$progBin"
 fi
 
 
