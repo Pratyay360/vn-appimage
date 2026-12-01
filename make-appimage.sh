@@ -24,8 +24,9 @@ export MAIN_EXE=vn_editor.exe
 # Build-time extraction (see the App payload examples below).
 # The installer.exe is a PE executable that embeds a ZIP archive,
 # so 7z needs -tzip to extract it correctly.
-# Leave INSTALL_URL and RUN_EXE empty for this approach.
-INSTALL_URL="https://github.com/pratyay360/vn-appimage"
+# Build-time extraction already places the app files in AppDir, so runtime
+# installation is disabled.
+INSTALL_URL=
 RUN_EXE=
 
 # Silent/unattended flags for the runtime-install .exe or .msi (space-

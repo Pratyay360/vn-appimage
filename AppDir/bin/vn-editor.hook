@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 #
 if [ "$APPRUN_DEBUG" = 1 ]; then
 	exec 3>&2
