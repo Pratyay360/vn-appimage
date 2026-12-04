@@ -19,6 +19,11 @@ A portable, standalone **[AppImage](https://appimage.org/)** for running **[VN V
 
 ---
 
+<img width="1325" height="818" alt="image" src="https://github.com/user-attachments/assets/3e9d2a54-e542-49d1-88d1-fd6426dcf299" />
+
+<img width="1324" height="778" alt="image" src="https://github.com/user-attachments/assets/5e4ae900-7fbd-40c6-8d14-330f37b828f1" />
+
+
 ## Disclaimer & Legal Notice
 
 - **VN Video Editor** is a proprietary software developed by and the
