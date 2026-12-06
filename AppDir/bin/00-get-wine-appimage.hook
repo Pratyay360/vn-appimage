@@ -115,7 +115,7 @@ _wine_appimage_scan() {
 	fi
 	_old_ifs=$IFS
 	IFS=:
-	for _p in "${PATH[@]}"; do
+	for _p in $PATH; do
 		IFS=$_old_ifs
 		[ "$_p" != "" ] || continue
 		for _name in wine wine.AppImage; do

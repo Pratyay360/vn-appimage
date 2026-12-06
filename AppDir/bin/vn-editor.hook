@@ -408,10 +408,14 @@ _app_install_payload() {
 			;;
 		*.msi)
 			_inst_flags="${INSTALL_FLAGS:-/qn /norestart}"
+			# INSTALL_FLAGS intentionally expands into multiple installer arguments.
+			# shellcheck disable=SC2086
 			DISABLE_AUTO_UPDATES=1 "$WINELOADER" msiexec /i "$_pkg_file" $_inst_flags || return 1
 			;;
 		*.exe)
 			_inst_flags="${INSTALL_FLAGS:-/S /VERYSILENT /SUPPRESSMSGBOXES /NORESTART}"
+			# INSTALL_FLAGS intentionally expands into multiple installer arguments.
+			# shellcheck disable=SC2086
 			DISABLE_AUTO_UPDATES=1 "$WINELOADER" "$_pkg_file" $_inst_flags || return 1
 			;;
 		*)
@@ -439,11 +443,15 @@ _app_winpath_to_unix() {
 	case "$_wp" in
 		/*) printf '%s\n' "$_wp" ;;
 		[A-Za-z]:*)
-			_drive=$(printf '%s' "${_wp%"${_wp#?}"}" | tr 'A-Z' 'a-z')
+			_drive=$(printf '%s' "${_wp%"${_wp#?}"}" | tr '[:upper:]' '[:lower:]')
+			# shellcheck disable=SC1003
 			_rest=$(printf '%s' "${_wp#??}" | tr '\\' '/')
 			printf '%s\n' "$WINEPREFIX/drive_${_drive}${_rest}"
 			;;
-		*) printf '%s\n' "$WINEPREFIX/drive_c/$(printf '%s' "$_wp" | tr '\\' '/')" ;;
+		*)
+			# shellcheck disable=SC1003
+			printf '%s\n' "$WINEPREFIX/drive_c/$(printf '%s' "$_wp" | tr '\\' '/')"
+			;;
 	esac
 }
 

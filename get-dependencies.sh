@@ -1,8 +1,6 @@
 #!/bin/sh
 
-set -euo pipefail
-
-ARCH=$(uname -m)
+set -eu
 
 echo "Installing package dependencies..."
 echo "---------------------------------------------------------------"

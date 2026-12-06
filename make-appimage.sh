@@ -276,8 +276,8 @@ sed -i "s|WINEDLLOVERRIDES_HERE|${WINEDLLOVERRIDES}|" "AppDir/bin/${APPNAME}.hoo
 sed -i "s|WINEDEBUG_HERE|${WINEDEBUG}|" "AppDir/bin/${APPNAME}.hook"
 sed -i "s|WINEPREFIX_SUBDIR_HERE|${WINEPREFIX_SUBDIR}|" "AppDir/bin/${APPNAME}.hook"
 sed -i "s|WINEPREFIX_DEDUP_HERE|${WINEPREFIX_DEDUP}|" "AppDir/bin/${APPNAME}.hook"
-# Convert the literal "AppDir" marker in INSTALL_URL to "$APPDIR"
-sed -i 's|INSTALL_URL:-AppDir/|INSTALL_URL:-$APPDIR/|' "AppDir/bin/${APPNAME}.hook"
+# Preserve the literal $APPDIR reference while expanding the filename.
+sed -i "s|INSTALL_URL:-AppDir/|INSTALL_URL:-\$APPDIR/|" "AppDir/bin/${APPNAME}.hook"
 
 # Patch thin script
 sed -i "s|MAIN_EXE_HERE|${MAIN_EXE}|" "AppDir/bin/${APPNAME}"
