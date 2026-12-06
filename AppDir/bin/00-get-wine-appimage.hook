@@ -47,7 +47,7 @@ _wine_accept() {
 	# would otherwise run self-updater during the probe.
 	# WINEDLLOVERRIDES: suppress Wine Mono/Gecko install dialogs on probe.
 	WINEPREFIX="$_probe_prefix" \
-	DISABLE_AUTO_UPDATES=0 \
+	DISABLE_AUTO_UPDATES=1 \
 	WINEDLLOVERRIDES="mscoree,mshtml=" \
 	WINEDEBUG="-all" \
 		"$_c" --wine-appimage >/dev/null 2>&1
@@ -158,11 +158,17 @@ _get_wine_appimage() {
 		return 1
 	fi
 
-	_wine_link=$(printf '%s' "$_json" | sed 's/[()",{} ]/\n/g' \
-		| grep -oi "https.*anylinux.*$APPIMAGE_ARCH.*AppImage" | head -n 1)
+	_arch="${APPIMAGE_ARCH:-$(uname -m)}"
+	_wine_urls=$(printf '%s' "$_json" | sed 's/[()",{} ]/\n/g')
+	_wine_link=$(printf '%s\n' "$_wine_urls" \
+		| grep -oi "https.*anylinux.*${_arch}.*\.AppImage$" | head -n 1)
+	if [ "$_wine_link" = "" ]; then
+		_wine_link=$(printf '%s\n' "$_wine_urls" \
+			| grep -oi "https.*${_arch}.*\.AppImage$" | head -n 1)
+	fi
 
 	if [ "$_wine_link" = "" ]; then
-		echo "ERROR: Could not find a wine-AppImage release asset for $APPIMAGE_ARCH." >&2
+		echo "ERROR: Could not find a wine-AppImage release asset for $_arch." >&2
 		return 1
 	fi
 
@@ -171,6 +177,8 @@ _get_wine_appimage() {
 
 	# Store the AppImage at wine-appimage root (not in bin/)
 	if ! download "$_WINE_ROOT/$_wine_basename" "$_wine_link"; then
+		echo "ERROR: Failed to download '$_wine_link'." >&2
+		rm -f "$_WINE_ROOT/$_wine_basename"
 		return 1
 	fi
 
@@ -224,9 +232,14 @@ elif [ ! -f "$_denyfile" ]; then
 			*) export PATH="$_WINE_TOOLS_DIR:$PATH" ;;
 		esac
 	else
+		echo "INFO: wine-AppImage download declined or prompt failed (recorded in $_denyfile)." >&2
+		echo "      Remove $_denyfile to re-enable the download prompt." >&2
 		mkdir -p "$CACHEDIR"
 		: > "$_denyfile"
 	fi
+else
+	echo "INFO: Auto-download of wine-AppImage skipped (denyfile exists: $_denyfile)." >&2
+	echo "      Remove $_denyfile to re-enable the download prompt." >&2
 fi
 
 # Note: do NOT export DISABLE_AUTO_UPDATES here — that would also suppress
