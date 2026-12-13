@@ -5,9 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-orange.svg?style=flat-square&logo=linux)](https://github.com/Pratyay360/vn-appimage/releases)
 
-
-
 If it's not opening on your machine for some reason try passing the `--appimage-extract-and-run` argument
+
 ```bash
 ./vn.appimage --appimage-extract-and-run
 ```
@@ -22,7 +21,6 @@ A portable, standalone **[AppImage](https://appimage.org/)** for running **[VN V
 <img width="1325" height="818" alt="image" src="https://github.com/user-attachments/assets/3e9d2a54-e542-49d1-88d1-fd6426dcf299" />
 
 <img width="1324" height="778" alt="image" src="https://github.com/user-attachments/assets/5e4ae900-7fbd-40c6-8d14-330f37b828f1" />
-
 
 ## Disclaimer & Legal Notice
 
@@ -42,4 +40,4 @@ A portable, standalone **[AppImage](https://appimage.org/)** for running **[VN V
 
 The packaging scripts and recipes in this repository are licensed under the
 [MIT License](LICENSE). VN Video Editor itself is subject to its original
- property owner software terms and conditions.
+property owner software terms and conditions.
