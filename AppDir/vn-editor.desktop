@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=vn-editor
+GenericName=video editor
+Comment=Vlognow the ai video editor
+Type=Application
+Terminal=false
+Encoding=UTF-8
+Version=0.6.0
+Icon=vn-editor
+Exec=vn-editor --appimage-extract-and-run %F
+StartupWMClass=vn_editor.exe
+Categories=Utility;
+X-AppImage-Name=vn-editor
+X-AppImage-Version=UNKNOWN
+X-AppImage-Arch=x86_64

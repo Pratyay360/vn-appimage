@@ -1,0 +1,4 @@
+[tools]
+biome = "latest"
+shellcheck = "latest"
+shellharden = "latest"
