@@ -4,7 +4,7 @@ concurrency:
   cancel-in-progress: true
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "0 0/8 * * *"
   push:
   workflow_dispatch:
 
